@@ -1,0 +1,19 @@
+from contextiq.llm.model import get_llm
+
+
+def main():
+
+    print("Connecting to Gemini...")
+
+    llm = get_llm()
+
+    response = llm.invoke(
+        "Explain what Agentic AI is in simple terms."
+    )
+
+    print("\nGemini Response:")
+    print(response.content)
+
+
+if __name__ == "__main__":
+    main()

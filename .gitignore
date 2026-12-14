@@ -1,0 +1,24 @@
+# Secrets - NEVER commit these
+.env
+*.env
+!.env.example
+
+# Local data and generated state
+# data/chroma_db/ is committed on purpose (prebuilt demo index, see DEPLOY.md)
+data/raw/
+data/users.json
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

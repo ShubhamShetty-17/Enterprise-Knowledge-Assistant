@@ -1,0 +1,15 @@
+file_name,title,audience,department
+product_zenvora_flow.docx,Zenvora Flow: Product Overview,public,all
+product_zenvora_insight.docx,Zenvora Insight: Product Overview,public,all
+product_zenvora_shield.docx,Zenvora Shield: Product Overview,public,all
+pricing_and_plans.docx,Zenvora Pricing and Plans,public,all
+support_and_sla.docx,Support Plans and Service Level Agreement,public,all
+customer_faq_and_terms.docx,Customer FAQ and Key Terms,public,all
+employee_handbook.docx,Zenvora Employee Handbook,internal,all
+onboarding_guide.docx,New Joiner Onboarding Guide,internal,all
+it_security_policy.docx,IT and Information Security Policy,internal,all
+expense_and_travel_policy.docx,Expense and Travel Policy,internal,all
+benefits_guide.docx,Employee Benefits Guide,internal,all
+engineering_runbook.docx,Engineering Incident and Deployment Runbook,internal,engineering
+sales_playbook.docx,Sales Playbook and Discount Authority,internal,sales
+compensation_and_performance_policy.docx,Compensation and Performance Policy (HR Confidential),internal,hr

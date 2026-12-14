@@ -1,0 +1,31 @@
+[project]
+name = "major-project-contextiq"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Shubham Shetty", email = "shubhamshetty396@gmail.com" }
+]
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "chromadb",
+    "langchain>=1.5.2",
+    "langchain-chroma",
+    "langchain-google-genai>=4.5.3",
+    "langchain-text-splitters",
+    "langgraph>=1.2.24",
+    "pandas",
+    "pydantic",
+    "pymupdf",
+    "pytest",
+    "python-docx",
+    "python-dotenv>=1.2.4",
+    "streamlit",
+]
+
+[project.scripts]
+major-project-contextiq = "major_project_contextiq:main"
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"

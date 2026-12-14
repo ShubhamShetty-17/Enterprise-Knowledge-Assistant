@@ -1,0 +1,23 @@
+employee_id,name,title,department,manager_id,email,location,start_year
+E001,Anika Deshmukh,Chief Executive Officer,Executive,,anika.deshmukh@zenvora.example,Pune,2016
+E002,Rohan Iyer,Chief Technology Officer,Engineering,E001,rohan.iyer@zenvora.example,Pune,2016
+E003,Meera Kulkarni,VP Sales,Sales,E001,meera.kulkarni@zenvora.example,Bengaluru,2018
+E004,Farhan Qureshi,Head of HR,HR,E001,farhan.qureshi@zenvora.example,Pune,2017
+E005,Sandeep Nair,Finance Director,Finance,E001,sandeep.nair@zenvora.example,Pune,2017
+E006,Priya Menon,Head of IT,IT,E002,priya.menon@zenvora.example,Pune,2019
+E007,Vikram Joshi,Head of Customer Support,Support,E001,vikram.joshi@zenvora.example,Pune,2019
+E008,Neha Banerjee,Head of Product,Product,E002,neha.banerjee@zenvora.example,Bengaluru,2018
+E009,Arjun Reddy,Head of Marketing,Marketing,E001,arjun.reddy@zenvora.example,Bengaluru,2020
+E010,Kavya Patil,Senior Software Engineer,Engineering,E002,kavya.patil@zenvora.example,Pune,2020
+E011,Imran Sheikh,Software Engineer,Engineering,E010,imran.sheikh@zenvora.example,Pune,2022
+E012,Ishita Rao,Software Engineer,Engineering,E010,ishita.rao@zenvora.example,Bengaluru,2023
+E013,Tanmay Gokhale,DevOps Engineer,Engineering,E002,tanmay.gokhale@zenvora.example,Pune,2021
+E014,Sneha Pillai,Account Executive,Sales,E003,sneha.pillai@zenvora.example,Bengaluru,2021
+E015,Rahul Bhatt,Account Executive,Sales,E003,rahul.bhatt@zenvora.example,Pune,2022
+E016,Divya Sharma,HR Business Partner,HR,E004,divya.sharma@zenvora.example,Pune,2021
+E017,Aditya Kapoor,Accountant,Finance,E005,aditya.kapoor@zenvora.example,Pune,2022
+E018,Pooja Nambiar,IT Support Engineer,IT,E006,pooja.nambiar@zenvora.example,Pune,2023
+E019,Siddharth Rane,Support Engineer,Support,E007,siddharth.rane@zenvora.example,Pune,2022
+E020,Lakshmi Venkat,Product Manager,Product,E008,lakshmi.venkat@zenvora.example,Bengaluru,2021
+E021,Karan Malhotra,Content Marketer,Marketing,E009,karan.malhotra@zenvora.example,Bengaluru,2023
+E022,Zoya Ansari,Software Engineer,Engineering,E010,zoya.ansari@zenvora.example,Pune,2024
