@@ -4,13 +4,28 @@ from contextiq.access.policy import UserContext, build_filter
 from contextiq.ingestion import indexing
 
 
+_STORES: dict[tuple[str, str], Chroma] = {}
+
+
 def load_vector_store() -> Chroma:
-    """Open the persisted Chroma DB without re-indexing."""
-    return Chroma(
-        collection_name=indexing.COLLECTION_NAME,
-        persist_directory=indexing.CHROMA_DB_PATH,
-        embedding_function=indexing.get_embedding_model(),
-    )
+    """Open the persisted Chroma DB without re-indexing.
+
+    The opened store is kept and reused: opening the database and building the embedding client on
+    every question is slow on a small hosted server. Documents added later through the same store
+    are visible straight away.
+    """
+    key = (str(indexing.CHROMA_DB_PATH), indexing.COLLECTION_NAME)
+    if key not in _STORES:
+        _STORES[key] = Chroma(
+            collection_name=indexing.COLLECTION_NAME,
+            persist_directory=indexing.CHROMA_DB_PATH,
+            embedding_function=indexing.get_embedding_model(),
+        )
+    return _STORES[key]
+
+
+def clear_store_cache() -> None:
+    _STORES.clear()
 
 
 def retrieve(
