@@ -1,0 +1,10 @@
+flowchart TD
+    U([User message]) --> A[Understand<br/>intent + standalone query<br/>uses chat history]
+    A -->|small talk / unclear / off-topic| R1([Direct reply])
+    A -->|company question| B[Retrieve top 4 chunks<br/>filtered by the user's permissions]
+    B --> C{Grade coverage}
+    C -->|answers / partial| D[Generate answer<br/>from context only]
+    C -->|none, searches left| E[Rewrite query] --> B
+    C -->|none, searches used up| F[Fallback<br/>role-specific message]
+    D --> R2([Answer + cited sources])
+    F --> R3([Not-found message + contacts])
