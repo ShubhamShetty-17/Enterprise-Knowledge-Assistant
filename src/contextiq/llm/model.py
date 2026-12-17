@@ -8,10 +8,10 @@ from contextiq.llm.routing import RoutedLLM
 
 logger = logging.getLogger("contextiq.llm")
 
-# Short, structured steps go to Groq first; the answer goes to Gemini first.
+# Short, structured steps go to Groq first; the answer goes to Gemini first unless ANSWER_PROVIDER=groq.
 # Each falls back to the other provider, and everything stays on Gemini if Groq is not set up.
 LIGHT_ROLES = {"understand", "grade", "rewrite"}
-GEMINI_TIMEOUT_SECONDS = 30   # a call that hangs longer than this fails, so the other provider can take over
+GEMINI_TIMEOUT_SECONDS = 20   # a call that hangs longer than this fails, so the other provider can take over
 DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"   # check Groq's models page; override with GROQ_MODEL
 
 
@@ -57,12 +57,17 @@ def _groq_structured_options() -> dict:
     return {}
 
 
+def answer_provider() -> str:
+    """Which provider tries the answer step first: "gemini" (default) or "groq" (ANSWER_PROVIDER)."""
+    return "groq" if (os.getenv("ANSWER_PROVIDER") or "").strip().lower() == "groq" else "gemini"
+
+
 def get_llm(temperature: float = 0.3, role: str = "answer"):
     """Chat model for one step of the graph. `role` is understand, grade, rewrite or answer."""
     groq = _groq(temperature)
     if groq is None:
         return _gemini(temperature, max_retries=2)
-    if role in LIGHT_ROLES:
+    if role in LIGHT_ROLES or answer_provider() == "groq":
         gemini = _gemini(temperature, max_retries=1)       # fallback side: one retry is fine
         return RoutedLLM(groq, gemini, "groq", "gemini", primary_structured=_groq_structured_options())
     gemini = _gemini(temperature, max_retries=0)           # main side: fail over at once, no hidden waiting

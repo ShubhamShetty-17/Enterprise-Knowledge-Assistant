@@ -181,3 +181,16 @@ def test_reasoning_effort_is_retried_without_when_the_client_rejects_it(monkeypa
     monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-20b")
     monkeypatch.setitem(__import__("sys").modules, "langchain_groq", SimpleNamespace(ChatGroq=ChatGroq))
     assert isinstance(model._groq(0), ChatGroq)
+
+
+def test_answer_provider_setting_puts_groq_first_for_the_answer_too(builders, monkeypatch):
+    made, mp = builders
+    groq = Fake("groq")
+    mp.setattr(model, "_groq", lambda temperature: groq)
+    mp.delenv("ANSWER_PROVIDER", raising=False)
+    assert model.get_llm().primary_name == "gemini"
+    mp.setenv("ANSWER_PROVIDER", "groq")
+    llm = model.get_llm()
+    assert llm.primary is groq and llm.primary_name == "groq" and llm.fallback_name == "gemini"
+    mp.setenv("ANSWER_PROVIDER", "nonsense")
+    assert model.get_llm().primary_name == "gemini"          # unknown values keep the default
