@@ -36,11 +36,18 @@ def _groq(temperature: float):
         logger.warning("GROQ_API_KEY is set but langchain-groq is not installed; using Gemini only.")
         return None
     name = os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL
-    extra = {}
+    base = dict(model=name, api_key=key, temperature=temperature, max_retries=1, timeout=30)
+    attempts = []
     if name.startswith("openai/gpt-oss"):
         # Reasoning models think before answering; a low effort keeps these short steps fast.
-        extra["model_kwargs"] = {"reasoning_effort": os.getenv("GROQ_REASONING_EFFORT") or "low"}
-    return ChatGroq(model=name, api_key=key, temperature=temperature, max_retries=1, timeout=30, **extra)
+        attempts.append({**base, "reasoning_effort": os.getenv("GROQ_REASONING_EFFORT") or "low"})
+    attempts.append(base)
+    for kwargs in attempts:
+        try:
+            return ChatGroq(**kwargs)
+        except Exception as error:      # a client that cannot be built must never take the app down
+            logger.warning("Could not create the Groq client (%s: %s)", type(error).__name__, str(error)[:150])
+    return None
 
 
 def _groq_structured_options() -> dict:

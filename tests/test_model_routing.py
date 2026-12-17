@@ -138,11 +138,11 @@ def test_gpt_oss_gets_low_reasoning_effort_and_json_schema(monkeypatch):
     monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-20b")
     monkeypatch.delenv("GROQ_REASONING_EFFORT", raising=False)
     model._groq(0)
-    assert seen["model_kwargs"] == {"reasoning_effort": "low"}
+    assert seen["reasoning_effort"] == "low" and "model_kwargs" not in seen
     assert model._groq_structured_options() == {"method": "json_schema"}
     monkeypatch.setenv("GROQ_MODEL", "some/other-model")
     seen.clear(); model._groq(0)
-    assert "model_kwargs" not in seen and model._groq_structured_options() == {}
+    assert "reasoning_effort" not in seen and model._groq_structured_options() == {}
 
 
 def test_overload_and_rate_limit_errors_are_both_recognised():
@@ -154,3 +154,30 @@ def test_overload_and_rate_limit_errors_are_both_recognised():
     f = ns["is_rate_limit"]
     assert f(Exception("503 UNAVAILABLE high demand")) and f(Exception("429 RESOURCE_EXHAUSTED"))
     assert not f(Exception("404 model not found"))
+
+
+def test_a_groq_client_that_cannot_be_built_never_breaks_the_app(monkeypatch):
+    calls = []
+
+    class ChatGroq:
+        def __init__(self, **kw):
+            calls.append(kw)
+            raise ValueError("bad parameters")
+
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setitem(__import__("sys").modules, "langchain_groq", SimpleNamespace(ChatGroq=ChatGroq))
+    assert model._groq(0) is None and len(calls) == 2          # tried with and without reasoning_effort
+
+
+def test_reasoning_effort_is_retried_without_when_the_client_rejects_it(monkeypatch):
+    class ChatGroq:
+        def __init__(self, **kw):
+            if "reasoning_effort" in kw:
+                raise ValueError("unsupported")
+            self.kw = kw
+
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setitem(__import__("sys").modules, "langchain_groq", SimpleNamespace(ChatGroq=ChatGroq))
+    assert isinstance(model._groq(0), ChatGroq)
