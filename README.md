@@ -2,7 +2,7 @@
 
 An agentic RAG assistant for a company with **two audiences**: an internal **employee knowledge assistant** and a public **customer chatbot**. Access is enforced inside the vector search, so a user can never retrieve a document they are not allowed to see, whatever they type.
 
-**Live demo:** <https://YOUR-APP-NAME.streamlit.app> *(free tier: it may sleep, and replies can slow down when the free API quota is busy)*
+**Live demo:** https://enterprise-knowledge-assistant-mdl7zdvrsvcmgx4bckovzk.streamlit.app/ *(free tier: it may sleep, and replies can slow down when the free API quota is busy)*
 
 The demo uses **Zenvora Technologies**, a fictional 140-person software company. All documents, people and contact details in `data/company/` are invented.
 
