@@ -1,17 +1,62 @@
+import logging
+import os
+
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from contextiq.config.settings import (
-    GOOGLE_API_KEY,
-    MODEL_NAME
-)
+from contextiq.config.settings import GOOGLE_API_KEY, MODEL_NAME
+from contextiq.llm.routing import RoutedLLM
 
-def get_llm(temperature: float = 0.3):
+logger = logging.getLogger("contextiq.llm")
 
-    llm = ChatGoogleGenerativeAI(
+# Short, structured steps go to Groq first; the answer goes to Gemini first.
+# Each falls back to the other provider, and everything stays on Gemini if Groq is not set up.
+LIGHT_ROLES = {"understand", "grade", "rewrite"}
+GEMINI_TIMEOUT_SECONDS = 30   # a call that hangs longer than this fails, so the other provider can take over
+DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"   # check Groq's models page; override with GROQ_MODEL
+
+
+def _gemini(temperature: float, max_retries: int):
+    return ChatGoogleGenerativeAI(
         model=MODEL_NAME,
         google_api_key=GOOGLE_API_KEY,
-        temperature=0.3,
-        max_retries=2
+        temperature=temperature,
+        max_retries=max_retries,
+        timeout=GEMINI_TIMEOUT_SECONDS,
     )
 
-    return llm
+
+def _groq(temperature: float):
+    """Return a Groq chat model, or None when it is not configured or not installed."""
+    key = os.getenv("GROQ_API_KEY")
+    if not key:
+        return None
+    try:
+        from langchain_groq import ChatGroq
+    except ImportError:
+        logger.warning("GROQ_API_KEY is set but langchain-groq is not installed; using Gemini only.")
+        return None
+    name = os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL
+    extra = {}
+    if name.startswith("openai/gpt-oss"):
+        # Reasoning models think before answering; a low effort keeps these short steps fast.
+        extra["model_kwargs"] = {"reasoning_effort": os.getenv("GROQ_REASONING_EFFORT") or "low"}
+    return ChatGroq(model=name, api_key=key, temperature=temperature, max_retries=1, timeout=30, **extra)
+
+
+def _groq_structured_options() -> dict:
+    """gpt-oss follows a JSON schema more reliably than it follows a tool call."""
+    if (os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL).startswith("openai/gpt-oss"):
+        return {"method": "json_schema"}
+    return {}
+
+
+def get_llm(temperature: float = 0.3, role: str = "answer"):
+    """Chat model for one step of the graph. `role` is understand, grade, rewrite or answer."""
+    groq = _groq(temperature)
+    if groq is None:
+        return _gemini(temperature, max_retries=2)
+    if role in LIGHT_ROLES:
+        gemini = _gemini(temperature, max_retries=1)       # fallback side: one retry is fine
+        return RoutedLLM(groq, gemini, "groq", "gemini", primary_structured=_groq_structured_options())
+    gemini = _gemini(temperature, max_retries=0)           # main side: fail over at once, no hidden waiting
+    return RoutedLLM(gemini, groq, "gemini", "groq", fallback_structured=_groq_structured_options())

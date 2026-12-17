@@ -4,6 +4,7 @@ chromadb
 langchain>=1.5.2
 langchain-chroma
 langchain-google-genai>=4.5.3
+langchain-groq
 langchain-text-splitters
 langgraph>=1.2.24
 pandas

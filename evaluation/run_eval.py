@@ -33,8 +33,10 @@ MAX_RATE_LIMIT_RETRIES = 3
 
 
 def is_rate_limit(error: Exception) -> bool:
+    """True for "too many requests" and for "the model is overloaded" (503) errors."""
     text = str(error)
-    return "429" in text or "RESOURCE_EXHAUSTED" in text or "quota" in text.lower()
+    return ("429" in text or "503" in text or "RESOURCE_EXHAUSTED" in text or "UNAVAILABLE" in text
+            or "high demand" in text or "quota" in text.lower())
 
 
 def retrieval_check(case: dict) -> tuple[dict, list[str]]:
@@ -111,7 +113,7 @@ def main() -> None:
                 result = ask_with_retries(graph, case)
                 waited = result.get("_waited", 0.0)
                 row["rate_limit_retries"] = result.get("_retries", 0)
-                row.update({k: result.get(k) for k in ("answer", "answer_type", "sources")})
+                row.update({k: result.get(k) for k in ("answer", "answer_type", "sources", "coverage", "bailed_out")})
                 row["score"] = score_case(case, result)
         except Exception as error:   # e.g. embedding quota exhausted
             row["score"] = {"passed": False, "leak": False, "reasons": [f"error: {type(error).__name__}: {str(error)[:200]}"]}

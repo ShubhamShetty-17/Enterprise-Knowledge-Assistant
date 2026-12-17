@@ -52,8 +52,10 @@ logger = logging.getLogger("contextiq")
 
 
 def is_rate_limit(error: Exception) -> bool:
+    """True for "too many requests" and for "the model is overloaded" (503) errors."""
     text = str(error)
-    return "429" in text or "RESOURCE_EXHAUSTED" in text or "quota" in text.lower()
+    return ("429" in text or "503" in text or "RESOURCE_EXHAUSTED" in text or "UNAVAILABLE" in text
+            or "high demand" in text or "quota" in text.lower())
 
 
 @st.cache_resource

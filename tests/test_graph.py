@@ -58,7 +58,7 @@ def setup(monkeypatch):
     calls = {"queries": [], "users": [], "ks": []}
 
     def install(llm, docs=(DOC,)):
-        monkeypatch.setattr(nodes, "get_llm", lambda temperature=0.3: llm)
+        monkeypatch.setattr(nodes, "get_llm", lambda temperature=0.3, role="answer": llm)
 
         def fake_retrieve(query, k=4, vector_store=None, user=None):
             calls["queries"].append(query)
@@ -151,7 +151,7 @@ def test_retry_after_a_miss_then_success(setup):
 def test_model_saying_no_answer_becomes_weak_match_without_sources(setup):
     setup(FakeLLM(understand=[KNOWLEDGE], coverage=["partial"], text="NO_ANSWER"))
     out = run()
-    assert out["answer_type"] == "weak_match" and out["sources"] == []
+    assert out["answer_type"] == "weak_match" and out["sources"] == [] and out["bailed_out"] is True
     assert "NO_ANSWER" not in out["answer"] and "couldn't find" in out["answer"]
 
 
@@ -271,3 +271,13 @@ def test_employee_fallbacks_give_real_contacts_customer_fallback_gives_support()
     assert "hr@zenvora.example" in fallback_message("no_results", EMPLOYEE)
     assert "helpdesk@zenvora.example" in fallback_message("weak_match", EMPLOYEE)
     assert "support@zenvora.example" in fallback_message("weak_match", CUSTOMER)
+
+
+def test_no_answer_is_not_trusted_when_the_grader_said_the_text_answers(setup):
+    llm = FakeLLM(understand=[KNOWLEDGE], coverage=["answers"])
+    replies = iter(["NO_ANSWER", "Sales managers can approve 20 percent. (Source: sales_playbook.docx)"])
+    llm.invoke = lambda prompt: (llm.prompts.append(prompt) or SimpleNamespace(content=next(replies)))
+    setup(llm)
+    out = run()
+    assert out["answer_type"] == "answer" and out["answer"].startswith("Sales managers")
+    assert "NO_ANSWER" in llm.prompts[-2] and "NO_ANSWER" not in llm.prompts[-1]   # retried without the escape hatch
